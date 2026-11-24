@@ -35,12 +35,14 @@ trait HasConditionalContainer
      * Get the panels that are available for the given detail request.
      *
      * @param NovaRequest $request
+     * @param Resource $resource
+     * @param FieldCollection|null $fields
      * @return array
      */
-    public function availablePanelsForDetail(NovaRequest $request, Resource $resource)
+    public function availablePanelsForDetail(NovaRequest $request, Resource $resource, ?FieldCollection $fields = null): array
     {
-        $panels = parent::availablePanelsForDetail($request, $resource);
-        $fields = parent::availableFields($request);
+        $fields ??= parent::availableFields($request);
+        $panels = parent::availablePanelsForDetail($request, $resource, $fields);
 
         return $this->mergePanels($panels, $this->findAllActiveContainers($fields, $this));
     }
@@ -49,13 +51,13 @@ trait HasConditionalContainer
      * Get the panels that are available for the given create request.
      *
      * @param NovaRequest $request
-     *
+     * @param FieldCollection|null $fields
      * @return array
      */
-    public function availablePanelsForCreate($request)
+    public function availablePanelsForCreate(NovaRequest $request, ?FieldCollection $fields = null): array
     {
-        $panels = parent::availablePanelsForCreate($request);
-        $fields = parent::availableFields($request);
+        $fields ??= parent::availableFields($request);
+        $panels = parent::availablePanelsForCreate($request, $fields);
 
         return $this->mergePanels($panels, $this->findAllContainers($fields));
     }
@@ -64,13 +66,14 @@ trait HasConditionalContainer
      * Get the panels that are available for the given update request.
      *
      * @param NovaRequest $request
-     *
+     * @param Resource|null $resource
+     * @param FieldCollection|null $fields
      * @return array
      */
-    public function availablePanelsForUpdate(NovaRequest $request, Resource $resource = null)
+    public function availablePanelsForUpdate(NovaRequest $request, ?Resource $resource = null, ?FieldCollection $fields = null): array
     {
-        $panels = parent::availablePanelsForUpdate($request, $resource);
-        $fields = parent::availableFields($request);
+        $fields ??= parent::availableFields($request);
+        $panels = parent::availablePanelsForUpdate($request, $resource, $fields);
 
         return $this->mergePanels($panels, $this->findAllContainers($fields));
     }

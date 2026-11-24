@@ -84,7 +84,7 @@ class ConditionalContainer extends Field implements JsonSerializable
      *
      * @return void
      */
-    public function resolve($resource, $attribute = null)
+    public function resolve($resource, $attribute = null): void
     {
 
         /**
@@ -111,7 +111,7 @@ class ConditionalContainer extends Field implements JsonSerializable
 
     }
 
-    public function resolveForAction($request)
+    public function resolveForAction(NovaRequest $request): void
     {
         $expressionsMap = $this->expressions->map(function ($expression) {
             return is_callable($expression) ? $expression() : $expression;
@@ -119,7 +119,9 @@ class ConditionalContainer extends Field implements JsonSerializable
 
         $this->withMeta([ 'expressionsMap' => $expressionsMap ]);
 
-        return $this->resolveUsing(function () { });
+        $this->resolveUsing(function () { });
+
+        parent::resolveForAction($request);
     }
 
     public function fill(NovaRequest $request, $model)
