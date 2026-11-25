@@ -84,7 +84,7 @@ class ConditionalContainer extends Field implements JsonSerializable
      *
      * @return void
      */
-    public function resolve($resource, $attribute = null): void
+    public function resolve($resource, ?string $attribute = null): void
     {
 
         /**

@@ -81,14 +81,21 @@
              * nextTick will make sure any previous deletions have been done
              * before trying to register them.
              */
-            this.$nextTick(() => this.deepSearch(this.$root.$children))
+            this.$nextTick(() => this.deepSearch(this.$.root.subTree))
 
-            this.$root.$on('update-conditional-container', this.checkResolver)
-            this.$once('hook:beforeDestroy', () => {
-                this.$root.$off('update-conditional-container', this.checkResolver)
-            })
+            Nova.$on('update-conditional-container', this.checkResolver)
 
             this.checkResolver()
+
+        },
+
+        beforeUnmount() {
+
+            Nova.$off('update-conditional-container', this.checkResolver)
+
+            if (this.watchedContainerAttributes) {
+                this.watchedContainerAttributes.forEach(attribute => this.deleteBagAttribute(attribute))
+            }
 
         },
 
@@ -121,22 +128,26 @@
 
         methods: {
 
-            deepSearch(children) {
+            deepSearch(vnode) {
 
-                if (children) {
+                if (!vnode) {
+                    return
+                }
 
-                    for (const child of children) {
-
-                        if (child.field && child.field.component !== 'conditional-container') {
-
-                            this.registerDependencyWatchers(child)
-
-                        }
-
-                        this.deepSearch(child.$children)
-
+                if (vnode.component) {
+                    const child = vnode.component.proxy
+                    if (child && child.field && child.field.component !== 'conditional-container') {
+                        this.registerDependencyWatchers(child)
                     }
+                    this.deepSearch(vnode.component.subTree)
+                }
 
+                if (Array.isArray(vnode.children)) {
+                    for (const child of vnode.children) {
+                        if (child && typeof child === 'object') {
+                            this.deepSearch(child)
+                        }
+                    }
                 }
 
             },
@@ -183,7 +194,11 @@
                      */
                     this.setBagValue(component, attribute, component[watchableAttribute])
 
-                    component.$once('hook:beforeDestroy', () => this.deleteBagAttribute(attribute))
+                    if (!this.watchedContainerAttributes) {
+                        this.watchedContainerAttributes = []
+                    }
+                    this.watchedContainerAttributes.push(attribute)
+
                     component.$watch(watchableAttribute, value => this.setBagValue(component, attribute, value))
 
                 }
@@ -194,7 +209,7 @@
 
                 valueBag[attribute] = this.parseComponentValue(component, value)
 
-                this.$root.$emit('update-conditional-container')
+                Nova.$emit('update-conditional-container')
 
             },
 
@@ -202,7 +217,7 @@
 
                 delete valueBag[attribute]
 
-                this.$root.$emit('update-conditional-container')
+                Nova.$emit('update-conditional-container')
 
             },
 
